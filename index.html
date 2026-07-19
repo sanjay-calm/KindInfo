@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>I'm Sorry</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #2b1a4a 0%, #4a2f7a 45%, #7a4fae 100%);
+    overflow-x: hidden;
+    position: relative;
+    padding: 1rem;
+  }
+
+  .card {
+    position: relative;
+    z-index: 2;
+    max-width: 460px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+    color: #f4f1fb;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    animation: fadeIn 1.2s ease;
+    transition: padding 0.3s ease, min-height 0.3s ease;
+  }
+
+  /* Phase 1: compact intro */
+  .badge {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #cbb8f0;
+    margin-bottom: 0.5rem;
+  }
+
+  .icon {
+    font-size: 32px;
+    margin-bottom: 0.5rem;
+    animation: sway 2.2s infinite ease-in-out;
+  }
+
+  h1 {
+    font-size: 21px;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    color: #ffffff;
+  }
+
+  p.message {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e6dcf7;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: #b6a3dc;
+    margin-bottom: 1rem;
+  }
+
+  .prompt {
+    font-size: 14px;
+    color: #f4f1fb;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+
+  .choices {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.65rem 1.4rem;
+    border-radius: 999px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+    transition: transform 0.2s ease, background 0.2s ease;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-yes {
+    background: #7a4fae;
+  }
+  .btn-yes:hover {
+    background: #9169c9;
+    transform: translateY(-2px);
+  }
+
+  .btn-no {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .btn-no:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  /* Phase 2: expanded result, fills most of the screen on mobile */
+  .result {
+    display: none;
+    margin-top: 1.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    animation: fadeIn 0.6s ease;
+  }
+
+  .result.show {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 55vh;
+  }
+
+  .result .result-icon {
+    font-size: 52px;
+    margin-bottom: 1rem;
+  }
+
+  .result h2 {
+    font-size: 26px;
+    margin-bottom: 1rem;
+    color: #ffffff;
+  }
+
+  .result p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #e6dcf7;
+    margin-bottom: 1rem;
+  }
+
+  .note-box {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 1.25rem;
+    font-size: 16px;
+    color: #ffffff;
+    margin: 1.25rem 0;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .sent-note {
+    font-size: 12px;
+    color: #b6a3dc;
+    margin-top: 1rem;
+  }
+
+  /* When a result is shown, shrink phase 1 further */
+  .card.answered .badge,
+  .card.answered .icon,
+  .card.answered h1,
+  .card.answered p.message,
+  .card.answered .footer-note {
+    font-size: 0;
+    line-height: 0;
+    margin: 0;
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .float-icon {
+    position: absolute;
+    top: -10%;
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 20px;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 1.25rem 1.1rem;
+      border-radius: 16px;
+    }
+    .result.show {
+      min-height: 65vh;
+    }
+    .result h2 {
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card" id="mainCard">
+    <div class="badge">To the stubborn girl</div>
+    <div class="icon">🤝</div>
+    <h1>I'm sorry</h1>
+    <p class="message">
+      I am sorry and will not irritate you.<br />
+      Please do talk with me.
+    </p>
+    <div class="footer-note">good friends are worth the apology</div>
+
+    <div class="prompt">Will you forgive me and talk with me again?</div>
+    <div class="choices">
+      <button class="btn btn-yes" onclick="showResult('yes')">Yes, I forgive you</button>
+      <button class="btn btn-no" onclick="showResult('no')">No</button>
+    </div>
+
+    <div class="result" id="resultYes">
+      <div class="result-icon">🙂</div>
+      <h2>I am happy</h2>
+      <p>
+        Thank you for giving me another chance. I really value you and our friendship,
+        and I promise to be more mindful going forward. Let's go back to being us again.
+      </p>
+      <button class="btn btn-no" onclick="resetCard()" style="margin-top: 0.5rem;">⟲ Back to start</button>
+    </div>
+
+    <div class="result" id="resultNo">
+      <div class="result-icon">😔</div>
+      <h2>Take your time</h2>
+      <p>I will wait until you speak.</p>
+      <p>
+        I get it, I still have to correct my end, but I promise I will not irritate you again.
+      </p>
+      <div class="note-box">
+        "You're stubborn, but you're stubborn in a way that makes you interesting."
+      </div>
+      <button class="btn btn-no" onclick="resetCard()" style="margin-top: 0.5rem;">⟲ Back to start</button>
+    </div>
+  </div>
+
+  <script>
+    const icons = ["🤝", "✨", "🌱", "☀️", "🎈"];
+    const iconCount = 22;
+    const body = document.body;
+
+    for (let i = 0; i < iconCount; i++) {
+      const el = document.createElement("div");
+      el.classList.add("float-icon");
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (14 + Math.random() * 16) + "px";
+      el.style.animationDuration = (7 + Math.random() * 8) + "s";
+      el.style.animationDelay = (Math.random() * 8) + "s";
+      body.appendChild(el);
+    }
+
+    function showResult(choice) {
+      const card = document.getElementById("mainCard");
+      document.getElementById("resultYes").classList.remove("show");
+      document.getElementById("resultNo").classList.remove("show");
+      document.querySelector(".choices").style.display = "none";
+      document.querySelector(".prompt").style.display = "none";
+      card.classList.add("answered");
+
+      const targetId = choice === "yes" ? "resultYes" : "resultNo";
+      document.getElementById(targetId).classList.add("show");
+    }
+
+    function resetCard() {
+      const card = document.getElementById("mainCard");
+      document.getElementById("resultYes").classList.remove("show");
+      document.getElementById("resultNo").classList.remove("show");
+      document.querySelector(".choices").style.display = "flex";
+      document.querySelector(".prompt").style.display = "block";
+      card.classList.remove("answered");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+
+</body>
+</html>
